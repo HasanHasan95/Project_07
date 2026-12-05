@@ -4,6 +4,14 @@ const itemList = document.getElementById("item-list");
 const itemFilter = document.getElementById("filter");
 const clearButton = document.getElementById("clear");
 
+const displayItems = () => {
+  const itemsFromStorage = getItemsFromStorage();
+
+  itemsFromStorage.forEach((item) => addItemToDOM(item));
+
+  checkUI();
+};
+
 const onSubmit = (e) => {
   e.preventDefault();
 
@@ -35,20 +43,6 @@ const addItemToDOM = (item) => {
   itemInput.value = "";
 };
 
-const addItemToStorage = (item) => {
-  let itemsFromStorage;
-
-  if (localStorage.getItem("items") === null) {
-    itemsFromStorage = [];
-  } else {
-    itemsFromStorage = JSON.parse(localStorage.getItem("items"));
-  }
-
-  itemsFromStorage.push(item);
-
-  localStorage.setItem("items", JSON.stringify(itemsFromStorage));
-};
-
 const createButton = (className, btnClass, textClass) => {
   const button = document.createElement("button");
   button.classList.add(className, btnClass, textClass);
@@ -64,6 +58,26 @@ const createIcon = (iconClass, iconName) => {
   icon.classList.add(iconClass, iconName);
 
   return icon;
+};
+
+const addItemToStorage = (item) => {
+  const itemsFromStorage = getItemsFromStorage();
+
+  itemsFromStorage.push(item);
+
+  localStorage.setItem("items", JSON.stringify(itemsFromStorage));
+};
+
+const getItemsFromStorage = () => {
+  let itemsFromStorage;
+
+  if (localStorage.getItem("items") === null) {
+    itemsFromStorage = [];
+  } else {
+    itemsFromStorage = JSON.parse(localStorage.getItem("items"));
+  }
+
+  return itemsFromStorage;
 };
 
 const removeItem = (e) => {
@@ -111,9 +125,14 @@ const checkUI = () => {
   }
 };
 
-itemForm.addEventListener("submit", onSubmit);
-itemList.addEventListener("click", removeItem);
-clearButton.addEventListener("click", clearItems);
-itemFilter.addEventListener("input", filterItems);
+const init = () => {
+  itemForm.addEventListener("submit", onSubmit);
+  itemList.addEventListener("click", removeItem);
+  clearButton.addEventListener("click", clearItems);
+  itemFilter.addEventListener("input", filterItems);
+  document.addEventListener("DOMContentLoaded", displayItems);
 
-checkUI();
+  checkUI();
+};
+
+init();
