@@ -4,7 +4,7 @@ const itemList = document.getElementById("item-list");
 const itemFilter = document.getElementById("filter");
 const clearButton = document.getElementById("clear");
 
-const addItem = (e) => {
+const onSubmit = (e) => {
   e.preventDefault();
 
   const newItem = itemInput.value;
@@ -14,8 +14,16 @@ const addItem = (e) => {
     return;
   }
 
+  addItemToDOM(newItem);
+
+  addItemToStorage(newItem);
+
+  checkUI();
+};
+
+const addItemToDOM = (item) => {
   const li = document.createElement("li");
-  const liText = document.createTextNode(newItem);
+  const liText = document.createTextNode(item);
   li.appendChild(liText);
 
   const button = createButton("remove-item", "btn-link", "text-red");
@@ -25,11 +33,23 @@ const addItem = (e) => {
   itemList.appendChild(li);
 
   itemInput.value = "";
-
-  checkUI();
 };
 
-createButton = (className, btnClass, textClass) => {
+const addItemToStorage = (item) => {
+  let itemsFromStorage;
+
+  if (localStorage.getItem("items") === null) {
+    itemsFromStorage = [];
+  } else {
+    itemsFromStorage = JSON.parse(localStorage.getItem("items"));
+  }
+
+  itemsFromStorage.push(item);
+
+  localStorage.setItem("items", JSON.stringify(itemsFromStorage));
+};
+
+const createButton = (className, btnClass, textClass) => {
   const button = document.createElement("button");
   button.classList.add(className, btnClass, textClass);
   const icon = createIcon("fa-solid", "fa-xmark");
@@ -39,7 +59,7 @@ createButton = (className, btnClass, textClass) => {
   return button;
 };
 
-createIcon = (iconClass, iconName) => {
+const createIcon = (iconClass, iconName) => {
   const icon = document.createElement("i");
   icon.classList.add(iconClass, iconName);
 
@@ -91,7 +111,7 @@ const checkUI = () => {
   }
 };
 
-itemForm.addEventListener("submit", addItem);
+itemForm.addEventListener("submit", onSubmit);
 itemList.addEventListener("click", removeItem);
 clearButton.addEventListener("click", clearItems);
 itemFilter.addEventListener("input", filterItems);
